@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LINQ Mastery Studio - Interactive C# Learning</title>
+    <link rel="stylesheet" href="css/app.css">
+    <!-- Marked for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">LINQ<strong>Mastery</strong></span>
+                <span class="badge badge-csharp">.NET 9 / C# 13</span>
+            </div>
+            <div class="topic-selector-container">
+                <select id="topicDropdown" class="topic-dropdown" aria-label="Select Topic">
+                    <!-- Populated dynamically -->
+                </select>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="progress-pill">
+                <span class="progress-dot"></span>
+                <span id="progressText">0 / 11 Completed</span>
+            </div>
+            <div id="diskSaveIndicator" class="disk-pill" title="Your progress is saved locally">
+                💾 <span id="diskSaveText">Saved locally</span>
+            </div>
+            <button id="btnExportProgress" class="btn btn-outline btn-xs" title="Download your progress & solutions as a JSON file">
+                ⬇ Export
+            </button>
+            <button id="btnImportProgress" class="btn btn-outline btn-xs" title="Restore progress & solutions from a JSON backup file">
+                ⬆ Import
+            </button>
+            <input type="file" id="importProgressFile" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <div class="header-right">
+            <button id="btnPrevTopic" class="btn btn-secondary btn-sm" title="Previous Topic">← Prev</button>
+            <button id="btnNextTopic" class="btn btn-secondary btn-sm" title="Next Topic">Next →</button>
+            <button id="themeToggle" class="btn btn-icon" title="Toggle Theme">🌓</button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="workspace">
+        <!-- Left Panel: Lesson & Instructions -->
+        <section class="panel panel-left" id="instructionsPanel">
+            <div class="panel-nav-tabs">
+                <button class="nav-tab active" data-tab="lessonTab">📖 Tutorial & Challenge</button>
+                <button class="nav-tab" data-tab="modelsTab">📊 Models & Mock Data</button>
+            </div>
+
+            <div class="panel-content">
+                <!-- Tab 1: Lesson & Challenge -->
+                <div id="lessonTab" class="tab-pane active">
+                    <div class="topic-meta">
+                        <span id="topicCategory" class="badge badge-category">Category</span>
+                        <span id="topicDifficulty" class="badge badge-difficulty">Beginner</span>
+                    </div>
+
+                    <h1 id="topicTitle" class="topic-title">Loading Topic...</h1>
+                    <p id="topicSummary" class="topic-summary"></p>
+
+                    <div class="section-divider"></div>
+
+                    <!-- Theory Section -->
+                    <div class="section-block">
+                        <h2 class="section-heading">📚 Learn the Concept</h2>
+                        <div id="topicTheory" class="markdown-body"></div>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <!-- Problem / Challenge Section -->
+                    <div class="section-block challenge-card">
+                        <h2 class="section-heading challenge-heading">🎯 Your Challenge</h2>
+                        <div id="topicProblem" class="markdown-body"></div>
+                        <div class="param-info-box">
+                            <strong>Inputs provided to Solve():</strong>
+                            <div id="topicParameters" class="param-desc"></div>
+                        </div>
+                    </div>
+
+                    <!-- Progressive Hints -->
+                    <div class="section-block">
+                        <div class="hints-header">
+                            <h2 class="section-heading">💡 Need a Hint?</h2>
+                            <button id="btnGetHint" class="btn btn-outline btn-xs">Reveal Hint (<span id="hintCount">0/0</span>)</button>
+                        </div>
+                        <div id="hintsContainer" class="hints-container"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Schema & Mock Data -->
+                <div id="modelsTab" class="tab-pane">
+                    <div class="models-overview">
+                        <h2>E-Commerce Domain Models</h2>
+                        <p>These classes are fully imported and available in your code under <code>LinqMastery.Models</code>.</p>
+                        
+                        <div class="model-accordion" id="modelsContainer">
+                            <!-- Populated dynamically via /api/models -->
+                        </div>
+
+                        <div class="section-divider"></div>
+
+                        <div class="seed-preview-header">
+                            <h2>Mock Database Preview</h2>
+                            <select id="seedTableSelect" class="data-select">
+                                <option value="Products">Products (12 items)</option>
+                                <option value="Customers">Customers (6 items)</option>
+                                <option value="Orders">Orders (10 items)</option>
+                                <option value="OrderItems">Order Items (17 items)</option>
+                                <option value="Categories">Categories (4 items)</option>
+                            </select>
+                        </div>
+                        <div id="seedTableContainer" class="table-responsive"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Divider / Resizer -->
+        <div class="panel-resizer" id="resizer"></div>
+
+        <!-- Right Panel: Code Editor & Results -->
+        <section class="panel panel-right" id="editorPanel">
+            <!-- Editor Header & Actions -->
+            <div class="editor-header">
+                <div class="editor-tab">
+                    <span class="file-icon">#</span>
+                    <span>Solution.cs</span>
+                </div>
+                <div class="editor-actions">
+                    <button id="btnResetCode" class="btn btn-ghost btn-sm" title="Reset to initial starter code">
+                        ↺ Reset Code
+                    </button>
+                    <button id="btnShowSolution" class="btn btn-ghost btn-sm text-amber" title="View reference solution">
+                        👁️ Solution
+                    </button>
+                    <button id="btnRunCode" class="btn btn-primary btn-sm" title="Compile & Run (Ctrl+Enter)">
+                        ▶ Run & Test <kbd>Ctrl+Enter</kbd>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Monaco Editor Container -->
+            <div id="monacoEditorContainer" class="monaco-container"></div>
+
+            <!-- Results & Feedback Drawer -->
+            <div class="results-drawer" id="resultsDrawer">
+                <div class="results-header">
+                    <div class="results-title">
+                        <span id="statusIcon" class="status-indicator">⚪</span>
+                        <span id="statusMessage">Ready to run. Write your method and click Run & Test.</span>
+                    </div>
+                    <div class="results-stats">
+                        <span id="executionTime" class="stat-badge">0 ms</span>
+                    </div>
+                </div>
+
+                <div class="results-body" id="resultsBody">
+                    <!-- Diagnostic Errors (if compile fails) -->
+                    <div id="diagnosticsCard" class="diagnostics-card hidden">
+                        <div class="diagnostics-title">⚠️ Compilation Diagnostics</div>
+                        <ul id="diagnosticsList" class="diagnostics-list"></ul>
+                    </div>
+
+                    <!-- Runtime Errors (if throws exception) -->
+                    <div id="runtimeErrorCard" class="runtime-error-card hidden">
+                        <div class="runtime-error-title">❌ Runtime Exception</div>
+                        <pre id="runtimeErrorContent"></pre>
+                    </div>
+
+                    <!-- Output Data Tables (Actual vs Expected) -->
+                    <div id="outputComparisonCard" class="output-comparison-card hidden">
+                        <div class="comparison-tabs">
+                            <button class="comp-tab active" data-comp="userOutput">Your Result (<span id="userCount">0</span>)</button>
+                            <button class="comp-tab" data-comp="expectedOutput">Expected Result (<span id="expectedCount">0</span>)</button>
+                            <button class="comp-tab" data-comp="splitView">Side-by-Side</button>
+                        </div>
+
+                        <div class="comparison-content">
+                            <div id="userOutputView" class="comp-view active">
+                                <div id="userTableContainer" class="table-responsive"></div>
+                            </div>
+                            <div id="expectedOutputView" class="comp-view">
+                                <div id="expectedTableContainer" class="table-responsive"></div>
+                            </div>
+                            <div id="splitView" class="comp-view">
+                                <div class="split-tables-grid">
+                                    <div>
+                                        <h4 class="table-subheading">Your Output:</h4>
+                                        <div id="splitUserTableContainer" class="table-responsive"></div>
+                                    </div>
+                                    <div>
+                                        <h4 class="table-subheading">Expected Output:</h4>
+                                        <div id="splitExpectedTableContainer" class="table-responsive"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Monaco Editor Loader -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

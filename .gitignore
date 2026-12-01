@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+user_progress.json
+*.user
+*.suo

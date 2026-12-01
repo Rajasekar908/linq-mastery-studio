@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: linq-mastery-studio
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: STORAGE_MODE
+        value: browser
