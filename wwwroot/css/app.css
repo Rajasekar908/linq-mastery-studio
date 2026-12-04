@@ -21,6 +21,21 @@
     --accent-red: #ef4444;
     --accent-red-bg: rgba(239, 68, 68, 0.12);
 
+    --code-bg: #222631;
+    --code-text: #e2e8f0;
+    --pre-bg: #12141a;
+    --pre-text: #cbd5e1;
+    --badge-csharp-bg: rgba(124, 58, 237, 0.2);
+    --badge-csharp-text: #a78bfa;
+    --badge-cat-bg: rgba(6, 182, 212, 0.15);
+    --badge-cat-text: #38bdf8;
+    --badge-diff-bg: rgba(16, 185, 129, 0.15);
+    --badge-diff-text: #34d399;
+    --diag-item-bg: rgba(0, 0, 0, 0.2);
+    --diag-item-hover: rgba(0, 0, 0, 0.4);
+    --error-pre-text: #fca5a5;
+    --kbd-bg: rgba(0, 0, 0, 0.25);
+
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     --font-mono: "Fira Code", Consolas, "Courier New", monospace;
 }
@@ -35,17 +50,33 @@
 
     --text-primary: #0f172a;
     --text-secondary: #475569;
-    --text-muted: #94a3b8;
+    --text-muted: #64748b;
 
     --accent-purple: #6d28d9;
     --accent-purple-light: #7c3aed;
     --accent-blue: #1d4ed8;
+    --accent-cyan: #0284c7;
     --accent-green: #059669;
     --accent-green-bg: #ecfdf5;
     --accent-amber: #d97706;
     --accent-amber-bg: #fffbeb;
     --accent-red: #dc2626;
     --accent-red-bg: #fef2f2;
+
+    --code-bg: #e2e8f0;
+    --code-text: #1e293b;
+    --pre-bg: #f1f5f9;
+    --pre-text: #0f172a;
+    --badge-csharp-bg: rgba(109, 40, 217, 0.12);
+    --badge-csharp-text: #6d28d9;
+    --badge-cat-bg: rgba(2, 132, 199, 0.12);
+    --badge-cat-text: #0369a1;
+    --badge-diff-bg: rgba(5, 150, 105, 0.12);
+    --badge-diff-text: #047857;
+    --diag-item-bg: rgba(220, 38, 38, 0.08);
+    --diag-item-hover: rgba(220, 38, 38, 0.16);
+    --error-pre-text: #991b1b;
+    --kbd-bg: rgba(255, 255, 255, 0.25);
 }
 
 * {
@@ -110,20 +141,20 @@ body {
 }
 
 .badge-csharp {
-    background-color: rgba(124, 58, 237, 0.2);
-    color: #a78bfa;
+    background-color: var(--badge-csharp-bg);
+    color: var(--badge-csharp-text);
     border: 1px solid rgba(139, 92, 246, 0.3);
 }
 
 .badge-category {
-    background-color: rgba(6, 182, 212, 0.15);
-    color: #38bdf8;
+    background-color: var(--badge-cat-bg);
+    color: var(--badge-cat-text);
     border: 1px solid rgba(6, 182, 212, 0.3);
 }
 
 .badge-difficulty {
-    background-color: rgba(16, 185, 129, 0.15);
-    color: #34d399;
+    background-color: var(--badge-diff-bg);
+    color: var(--badge-diff-text);
     border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
@@ -425,9 +456,10 @@ kbd {
     margin-bottom: 12px;
 }
 
-.markdown-body code {
-    background-color: var(--bg-tertiary);
-    color: #e2e8f0;
+.markdown-body code,
+.models-overview code {
+    background-color: var(--code-bg);
+    color: var(--code-text);
     padding: 2px 5px;
     border-radius: 4px;
     font-family: var(--font-mono);
@@ -435,7 +467,7 @@ kbd {
 }
 
 .markdown-body pre {
-    background-color: var(--bg-primary);
+    background-color: var(--pre-bg);
     border: 1px solid var(--border-color);
     padding: 12px;
     border-radius: 8px;
@@ -447,7 +479,7 @@ kbd {
     background: none;
     padding: 0;
     font-size: 0.83rem;
-    color: #cbd5e1;
+    color: var(--pre-text);
 }
 
 .markdown-body ul, .markdown-body ol {
@@ -696,11 +728,11 @@ kbd {
     cursor: pointer;
     padding: 4px 6px;
     border-radius: 4px;
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--diag-item-bg);
 }
 
 .diagnostics-list li:hover {
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: var(--diag-item-hover);
 }
 
 .runtime-error-card {
@@ -721,7 +753,7 @@ kbd {
     font-family: var(--font-mono);
     font-size: 0.78rem;
     white-space: pre-wrap;
-    color: #fca5a5;
+    color: var(--error-pre-text);
 }
 
 /* Comparison Tabs */

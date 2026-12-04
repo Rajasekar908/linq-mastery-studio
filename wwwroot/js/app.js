@@ -808,15 +808,34 @@ function initTabs() {
     });
 }
 
+function updateThemeButton(theme) {
+    const icon = document.getElementById("themeToggleIcon");
+    const text = document.getElementById("themeToggleText");
+    const btn = document.getElementById("themeToggle");
+    if (!icon || !text || !btn) return;
+
+    if (theme === "dark") {
+        icon.textContent = "☀️";
+        text.textContent = "Light";
+        btn.title = "Switch to Light theme";
+    } else {
+        icon.textContent = "🌙";
+        text.textContent = "Dark";
+        btn.title = "Switch to Dark theme";
+    }
+}
+
 function initTheme() {
     const savedTheme = localStorage.getItem("linq_mastery_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
+    updateThemeButton(savedTheme);
 
     document.getElementById("themeToggle").addEventListener("click", () => {
         const current = document.documentElement.getAttribute("data-theme");
         const next = current === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", next);
         localStorage.setItem("linq_mastery_theme", next);
+        updateThemeButton(next);
 
         if (editor) {
             monaco.editor.setTheme(next === "dark" ? "vs-dark" : "vs");
