@@ -85,6 +85,7 @@ public class RoslynEvaluator
         {
             typeof(object).Assembly,                              // System.Private.CoreLib
             typeof(Enumerable).Assembly,                          // System.Linq
+            typeof(Queryable).Assembly,                           // System.Linq.Queryable
             typeof(System.Linq.Expressions.Expression).Assembly,  // System.Linq.Expressions
             typeof(List<>).Assembly,                              // System.Collections
             typeof(Customer).Assembly,                            // LinqMastery (models)

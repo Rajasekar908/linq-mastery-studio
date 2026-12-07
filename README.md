@@ -3,7 +3,7 @@
 Interactive C# LINQ learning web application powered by **.NET 9**, **Roslyn**, and **Monaco Editor**.
 
 ## Features
-- 11 step-by-step LINQ topics using realistic E-Commerce models (`Customer`, `Order`, `OrderItem`, `Product`, `Category`).
+- 21 step-by-step LINQ topics (in **English** and **Thanglish**) using realistic E-Commerce models (`Customer`, `Order`, `OrderItem`, `Product`, `Category`), including modern .NET 9 operators (`CountBy`, `AggregateBy`, `Index`), `IEnumerable<T>` vs `IQueryable<T>`, and Deferred vs Immediate execution / `.ToList()` best practices.
 - Full C# method editor (Monaco / VS Code) with live compiler diagnostics.
 - Sandboxed in-memory Roslyn evaluation (`CollectibleUserAssemblyLoadContext`, API restrictions, and execution timeout).
 - Per-user local progress persistence:

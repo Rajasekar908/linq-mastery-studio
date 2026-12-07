@@ -87,4 +87,23 @@ public class ProgressStorageService
             SaveProgress(progress);
         }
     }
+
+    public void SetCompleted(string topicId, bool completed)
+    {
+        lock (_lock)
+        {
+            var progress = GetProgress();
+            if (completed)
+            {
+                if (!progress.CompletedTopicIds.Contains(topicId, StringComparer.OrdinalIgnoreCase))
+                    progress.CompletedTopicIds.Add(topicId);
+            }
+            else
+            {
+                progress.CompletedTopicIds.RemoveAll(id => string.Equals(id, topicId, StringComparison.OrdinalIgnoreCase));
+            }
+            progress.LastVisitedTopicId = topicId;
+            SaveProgress(progress);
+        }
+    }
 }

@@ -9,6 +9,7 @@ let serverProgress = {
     solutions: {}
 };
 let storageMode = "browser"; // "browser" (per-user localStorage) or "disk" (local user_progress.json)
+let currentLang = localStorage.getItem("linq_mastery_lang") || "en"; // "en" or "thanglish"
 let autoSaveTimer = null;
 let isPopulatingEditor = false;
 
@@ -117,6 +118,48 @@ function markTopicCompleted(topicId) {
         saveProgressToLocalStorage();
         updateProgressDisplay();
         updateTopicDropdown();
+    }
+    updateCompleteButton();
+}
+
+function updateCompleteButton() {
+    const btn = document.getElementById("btnToggleComplete");
+    if (!btn || !currentTopic) return;
+    const isDone = getCompletedTopics().includes(currentTopic.id);
+    btn.classList.toggle("completed", isDone);
+    btn.textContent = isDone ? "✓ Completed" : "○ Mark Complete";
+}
+
+async function toggleTopicCompleted() {
+    if (!currentTopic) return;
+    const topicId = currentTopic.id;
+    const isCurrentlyDone = getCompletedTopics().includes(topicId);
+    const nextDone = !isCurrentlyDone;
+
+    if (nextDone) {
+        if (!serverProgress.completedTopicIds.includes(topicId)) {
+            serverProgress.completedTopicIds.push(topicId);
+        }
+    } else {
+        serverProgress.completedTopicIds = serverProgress.completedTopicIds.filter(id => id !== topicId);
+    }
+
+    saveProgressToLocalStorage();
+    updateProgressDisplay();
+    updateTopicDropdown();
+    updateCompleteButton();
+
+    if (storageMode === "disk") {
+        try {
+            await fetch("/api/progress/toggle", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ topicId, completed: nextDone })
+            });
+            updateSaveIndicator("saved", "Saved to disk");
+        } catch (err) {
+            console.warn("Failed to sync completion toggle to disk:", err);
+        }
     }
 }
 
@@ -228,6 +271,7 @@ async function importProgressFile(file) {
 // -------------------------------------------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", async () => {
     initTheme();
+    initLanguage();
     initResizer();
     initTabs();
     initMonaco();
@@ -238,10 +282,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 // -------------------------------------------------------------------------------------------------
-// Monaco Editor Setup
+// Monaco Editor Setup (100% offline local bundle)
 // -------------------------------------------------------------------------------------------------
 function initMonaco() {
-    require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs' } });
+    require.config({ paths: { vs: 'vendor/monaco-editor/min/vs' } });
     require(['vs/editor/editor.main'], function () {
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
@@ -358,16 +402,12 @@ async function selectTopic(topicId) {
         document.getElementById("topicCategory").textContent = currentTopic.category;
         document.getElementById("topicDifficulty").textContent = currentTopic.difficulty;
         document.getElementById("topicTitle").textContent = currentTopic.title;
-        document.getElementById("topicSummary").textContent = currentTopic.summary;
-
-        // Render markdown content
-        document.getElementById("topicTheory").innerHTML = marked.parse(currentTopic.theoryMarkdown || "");
-        document.getElementById("topicProblem").innerHTML = marked.parse(currentTopic.problemMarkdown || "");
         document.getElementById("topicParameters").textContent = currentTopic.availableDataDescription || "";
 
         // Reset hints
         revealedHintIndex = 0;
-        updateHintsUI();
+        renderTopicLanguageContent();
+        updateCompleteButton();
 
         // Populate editor
         if (editor) {
@@ -636,6 +676,7 @@ function renderOutputToContainer(data, containerId) {
 function formatCellValue(val) {
     if (val === null || val === undefined) return `<span style="color:var(--text-muted)">null</span>`;
     if (typeof val === "boolean") return val ? "true" : "false";
+    if (typeof val === "object") return JSON.stringify(val);
     return val.toString();
 }
 
@@ -726,8 +767,8 @@ function setupEventListeners() {
 
     // Reveal Hint
     document.getElementById("btnGetHint").addEventListener("click", () => {
-        if (!currentTopic || !currentTopic.hints) return;
-        if (revealedHintIndex < currentTopic.hints.length) {
+        const hints = getActiveHints();
+        if (revealedHintIndex < hints.length) {
             revealedHintIndex++;
             updateHintsUI();
         }
@@ -738,6 +779,7 @@ function setupEventListeners() {
 
     // Export / Import Progress JSON
     document.getElementById("btnExportProgress").addEventListener("click", exportProgressFile);
+    document.getElementById("btnToggleComplete").addEventListener("click", toggleTopicCompleted);
 
     document.getElementById("btnImportProgress").addEventListener("click", () => {
         document.getElementById("importProgressFile").click();
@@ -766,20 +808,57 @@ function setupEventListeners() {
     });
 }
 
+function getActiveHints() {
+    if (!currentTopic) return [];
+    if (currentLang === "thanglish" && Array.isArray(currentTopic.hintsThanglish) && currentTopic.hintsThanglish.length > 0) {
+        return currentTopic.hintsThanglish;
+    }
+    return currentTopic.hints || [];
+}
+
+function renderTopicLanguageContent() {
+    if (!currentTopic) return;
+
+    const isThanglish = currentLang === "thanglish";
+    const summary = (isThanglish && currentTopic.summaryThanglish) ? currentTopic.summaryThanglish : currentTopic.summary;
+    const theory = (isThanglish && currentTopic.theoryMarkdownThanglish) ? currentTopic.theoryMarkdownThanglish : currentTopic.theoryMarkdown;
+    const problem = (isThanglish && currentTopic.problemMarkdownThanglish) ? currentTopic.problemMarkdownThanglish : currentTopic.problemMarkdown;
+
+    document.getElementById("topicSummary").textContent = summary || "";
+    document.getElementById("topicTheory").innerHTML = marked.parse(theory || "");
+    document.getElementById("topicProblem").innerHTML = marked.parse(problem || "");
+
+    updateHintsUI();
+}
+
 function updateHintsUI() {
-    const hints = (currentTopic && currentTopic.hints) || [];
+    const hints = getActiveHints();
     const total = hints.length;
     document.getElementById("hintCount").textContent = `${revealedHintIndex}/${total}`;
 
     const container = document.getElementById("hintsContainer");
     container.innerHTML = "";
 
-    for (let i = 0; i < revealedHintIndex; i++) {
+    for (let i = 0; i < revealedHintIndex && i < total; i++) {
         const box = document.createElement("div");
         box.className = "hint-box";
-        box.innerHTML = `<strong>Hint ${i + 1}:</strong> ${hints[i]}`;
+        const hintHtml = typeof marked.parseInline === "function" ? marked.parseInline(hints[i]) : hints[i];
+        box.innerHTML = `<strong>Hint ${i + 1}:</strong> ${hintHtml}`;
         container.appendChild(box);
     }
+}
+
+function initLanguage() {
+    const select = document.getElementById("langSelect");
+    if (!select) return;
+
+    select.value = currentLang === "thanglish" ? "thanglish" : "en";
+
+    select.addEventListener("change", (e) => {
+        currentLang = e.target.value === "thanglish" ? "thanglish" : "en";
+        localStorage.setItem("linq_mastery_lang", currentLang);
+        renderTopicLanguageContent();
+    });
 }
 
 function navigateTopic(direction) {

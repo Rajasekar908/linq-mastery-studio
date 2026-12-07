@@ -15,5 +15,9 @@ public record Topic(
     string StarterCode,
     string SolutionCode,
     List<string> Hints,
-    List<string> ParameterNames // e.g. ["products"], ["customers", "orders"], etc.
+    List<string> ParameterNames, // e.g. ["products"], ["customers", "orders"], etc.
+    string SummaryThanglish = "",
+    string TheoryMarkdownThanglish = "",
+    string ProblemMarkdownThanglish = "",
+    List<string>? HintsThanglish = null
 );

@@ -75,7 +75,18 @@ bool useServerDiskStorage = string.Equals(storageModeEnv, "disk", StringComparis
     || (app.Environment.IsDevelopment() && !string.Equals(storageModeEnv, "browser", StringComparison.OrdinalIgnoreCase));
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        // Keep vendored Monaco/Marked cached for speed, but revalidate app HTML/CSS/JS immediately
+        var reqPath = ctx.Context.Request.Path.Value ?? string.Empty;
+        if (!reqPath.StartsWith("/vendor/", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers["Cache-Control"] = "no-cache, must-revalidate";
+        }
+    }
+});
 
 // Health check endpoint for cloud hosts
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
@@ -129,6 +140,19 @@ app.MapPost("/api/progress/save", (SaveCodeRequest req, ProgressStorageService s
         return Results.BadRequest(new { message = "TopicId is required." });
 
     storage.SaveTopicCode(req.TopicId, req.Code ?? string.Empty);
+    return Results.Ok(new { saved = true, storageMode = "disk" });
+});
+
+// 4b. User Progress: Toggle completed state on disk (only active in local disk mode)
+app.MapPost("/api/progress/toggle", (ToggleCompletedRequest req, ProgressStorageService storage) =>
+{
+    if (!useServerDiskStorage)
+        return Results.Ok(new { saved = false, storageMode = "browser" });
+
+    if (string.IsNullOrWhiteSpace(req.TopicId))
+        return Results.BadRequest(new { message = "TopicId is required." });
+
+    storage.SetCompleted(req.TopicId, req.Completed);
     return Results.Ok(new { saved = true, storageMode = "disk" });
 });
 
@@ -248,3 +272,4 @@ app.Run();
 
 public record EvaluateRequest(string TopicId, string Code);
 public record SaveCodeRequest(string TopicId, string Code);
+public record ToggleCompletedRequest(string TopicId, bool Completed);

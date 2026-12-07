@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LINQ Mastery Studio - Interactive C# Learning</title>
-    <link rel="stylesheet" href="css/app.css">
-    <!-- Marked for Markdown rendering -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="css/app.css?v=20261205b">
+    <!-- Marked for Markdown rendering (local offline bundle) -->
+    <script src="vendor/marked/marked.min.js"></script>
 </head>
 <body>
     <!-- Top Navigation Bar -->
@@ -42,6 +42,10 @@
         </div>
 
         <div class="header-right">
+            <select id="langSelect" class="lang-dropdown" aria-label="Explanation Language" title="Switch explanation language">
+                <option value="en">🌐 English</option>
+                <option value="thanglish">🌐 Thanglish</option>
+            </select>
             <button id="btnPrevTopic" class="btn btn-secondary btn-sm" title="Previous Topic">← Prev</button>
             <button id="btnNextTopic" class="btn btn-secondary btn-sm" title="Next Topic">Next →</button>
             <button id="themeToggle" class="btn btn-secondary btn-sm theme-toggle-btn" title="Switch between Light and Dark theme">
@@ -64,8 +68,13 @@
                 <!-- Tab 1: Lesson & Challenge -->
                 <div id="lessonTab" class="tab-pane active">
                     <div class="topic-meta">
-                        <span id="topicCategory" class="badge badge-category">Category</span>
-                        <span id="topicDifficulty" class="badge badge-difficulty">Beginner</span>
+                        <div class="topic-badges">
+                            <span id="topicCategory" class="badge badge-category">Category</span>
+                            <span id="topicDifficulty" class="badge badge-difficulty">Beginner</span>
+                        </div>
+                        <button id="btnToggleComplete" class="btn btn-outline btn-xs complete-toggle-btn" title="Mark or unmark this topic as completed">
+                            ○ Mark Complete
+                        </button>
                     </div>
 
                     <h1 id="topicTitle" class="topic-title">Loading Topic...</h1>
@@ -215,8 +224,8 @@
         </section>
     </main>
 
-    <!-- Monaco Editor Loader -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
-    <script src="js/app.js"></script>
+    <!-- Monaco Editor Loader (local offline bundle) -->
+    <script src="vendor/monaco-editor/min/vs/loader.js"></script>
+    <script src="js/app.js?v=20261205d"></script>
 </body>
 </html>

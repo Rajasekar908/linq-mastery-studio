@@ -104,23 +104,26 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 16px;
-    gap: 16px;
+    padding: 0 12px;
+    gap: 10px;
     flex-shrink: 0;
+    overflow-x: auto;
 }
 
 .header-left {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 10px;
+    flex-shrink: 0;
 }
 
 .logo {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 1.05rem;
+    gap: 6px;
+    font-size: 1.02rem;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .logo-icon {
@@ -134,10 +137,12 @@ body {
 .badge {
     padding: 2px 8px;
     border-radius: 9999px;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .badge-csharp {
@@ -163,10 +168,10 @@ body {
     color: var(--text-primary);
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 0.88rem;
+    padding: 5px 10px;
+    font-size: 0.84rem;
     font-weight: 500;
-    max-width: 380px;
+    max-width: 240px;
     cursor: pointer;
     outline: none;
 }
@@ -178,21 +183,24 @@ body {
 .header-center {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 .disk-pill {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     background-color: var(--bg-tertiary);
     color: var(--text-muted);
     padding: 4px 10px;
     border-radius: 9999px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     border: 1px solid var(--border-color);
     font-family: var(--font-mono);
     transition: all 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .disk-pill.saving {
@@ -208,12 +216,14 @@ body {
 .progress-pill {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background-color: var(--bg-tertiary);
-    padding: 4px 12px;
+    padding: 4px 10px;
     border-radius: 9999px;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     border: 1px solid var(--border-color);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .progress-dot {
@@ -221,12 +231,36 @@ body {
     height: 8px;
     border-radius: 50%;
     background-color: var(--accent-green);
+    flex-shrink: 0;
 }
 
 .header-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.lang-dropdown {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.lang-dropdown:hover {
+    border-color: var(--accent-purple-light);
+}
+
+.lang-dropdown:focus {
+    border-color: var(--accent-purple-light);
 }
 
 /* Buttons */
@@ -244,6 +278,8 @@ body {
     transition: all 0.15s ease-in-out;
     background: none;
     color: var(--text-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .btn-sm {
@@ -400,8 +436,24 @@ kbd {
 /* Topic Presentation */
 .topic-meta {
     display: flex;
+    justify-content: space-between;
+    align-items: center;
     gap: 8px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.topic-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.complete-toggle-btn.completed {
+    background-color: var(--accent-green-bg);
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+    font-weight: 600;
 }
 
 .topic-title {
